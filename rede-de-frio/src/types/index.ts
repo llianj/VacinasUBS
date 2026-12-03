@@ -52,6 +52,7 @@ export interface Movimentacao {
   ubsId: string;
   vacinaId: string;
   quantidade: number;
+  numeroLote?: string; // denormalizado para exibir no histórico
   motivo?: MotivoBaixa;
   observacao?: string;
   usuarioId: string;

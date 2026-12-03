@@ -1,6 +1,7 @@
 import { collection, doc, getDocs, query, runTransaction, where } from 'firebase/firestore';
 import { db } from './firebase';
-import type { Lote } from '../types';
+import { situacaoLote } from '../utils/estoque';
+import type { Lote, MotivoBaixa } from '../types';
 
 /** Sem ubsId = todas as UBSs (somente gestor/admin têm permissão). */
 export async function listarLotes(ubsId?: string): Promise<Lote[]> {
@@ -41,8 +42,47 @@ export async function registrarEntrada(e: NovaEntrada): Promise<void> {
       });
     }
     tx.set(movRef, {
-      tipo: 'entrada', loteId: id, ubsId: e.ubsId, vacinaId: e.vacinaId,
+      tipo: 'entrada', loteId: id, ubsId: e.ubsId, vacinaId: e.vacinaId, numeroLote: e.numeroLote,
       quantidade: e.quantidade, usuarioId: e.usuarioId, data: new Date().toISOString(),
     });
+  });
+}
+
+export interface NovaBaixa {
+  loteId: string;
+  ubsId: string;
+  quantidade: number;
+  motivo: MotivoBaixa;
+  observacao: string;
+  usuarioId: string;
+}
+
+/**
+ * RF007/RF008: baixa de doses de um lote, com motivo obrigatório.
+ * Relê o lote dentro da transação para garantir RN003 (nunca negativo) mesmo com uso simultâneo.
+ * Erros: LOTE_NAO_ENCONTRADO, ESTOQUE_INSUFICIENTE:<disponível>, MOTIVO_INVALIDO.
+ */
+export async function registrarBaixa(b: NovaBaixa): Promise<{ vacinaId: string; numeroLote: string }> {
+  const loteRef = doc(db, 'lotes', b.loteId);
+  const movRef = doc(collection(db, 'movimentacoes'));
+
+  return runTransaction(db, async (tx) => {
+    const snap = await tx.get(loteRef);
+    if (!snap.exists()) throw new Error('LOTE_NAO_ENCONTRADO');
+    const lote = snap.data() as Omit<Lote, 'id'>;
+    if (lote.ubsId !== b.ubsId) throw new Error('LOTE_NAO_ENCONTRADO');
+    if (b.quantidade > lote.quantidadeAtual) throw new Error(`ESTOQUE_INSUFICIENTE:${lote.quantidadeAtual}`);
+
+    // RN005: lote vencido só pode ser baixado como "vencimento"; e "vencimento" só vale para lote vencido.
+    const vencido = situacaoLote(lote.validade) === 'vencido';
+    if (vencido !== (b.motivo === 'vencimento')) throw new Error('MOTIVO_INVALIDO');
+
+    tx.update(loteRef, { quantidadeAtual: lote.quantidadeAtual - b.quantidade });
+    tx.set(movRef, {
+      tipo: 'baixa', loteId: b.loteId, ubsId: b.ubsId, vacinaId: lote.vacinaId, numeroLote: lote.numeroLote,
+      quantidade: b.quantidade, motivo: b.motivo, ...(b.observacao ? { observacao: b.observacao } : {}),
+      usuarioId: b.usuarioId, data: new Date().toISOString(),
+    });
+    return { vacinaId: lote.vacinaId, numeroLote: lote.numeroLote };
   });
 }

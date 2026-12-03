@@ -9,10 +9,11 @@ import UbsPage from './pages/UbsPage';
 import VacinasPage from './pages/VacinasPage';
 import EstoquePage from './pages/EstoquePage';
 import EntradaPage from './pages/EntradaPage';
+import BaixaPage from './pages/BaixaPage';
+import HistoricoPage from './pages/HistoricoPage';
 
 const rotas = [
-  ['baixa', 'Baixa de doses'],
-  ['transferencias', 'Transferências'], ['alertas', 'Alertas'], ['historico', 'Histórico'],
+  ['transferencias', 'Transferências'], ['alertas', 'Alertas'],
   ['usuarios', 'Usuários'],
 ];
 
@@ -28,8 +29,10 @@ export default function App() {
               <Route path="ubs" element={<UbsPage />} />
               <Route path="vacinas" element={<VacinasPage />} />
               <Route path="estoque" element={<EstoquePage />} />
+              <Route path="historico" element={<HistoricoPage />} />
               <Route element={<ProtectedRoute perfis={['profissional']} />}>
                 <Route path="entrada" element={<EntradaPage />} />
+                <Route path="baixa" element={<BaixaPage />} />
               </Route>
               {rotas.map(([p, t]) => <Route key={p} path={p} element={<Placeholder titulo={t} />} />)}
             </Route>

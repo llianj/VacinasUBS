@@ -1,0 +1,6 @@
+.pill.entrada { background: var(--air-pistachio); }
+.pill.baixa { background: var(--air-tangerine); }
+.pill.ajuste { background: var(--air-lemon); }
+.pill.transferencia { background: var(--air-raspberry); }
+.filtros { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 16px 0; }
+.filtros input[type='date'] { padding: 9px 12px; border-radius: 999px; border: 1px solid var(--air-pistachio); background: var(--ivory); font-family: inherit; }
