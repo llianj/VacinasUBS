@@ -1,0 +1,42 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function logado() { return request.auth != null; }
+    function perfilDoUsuario() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+    function ativo() { return logado() && perfilDoUsuario().ativo == true; }
+    function ehAdmin() { return ativo() && perfilDoUsuario().perfil == 'admin'; }
+    function ehGestor() { return ativo() && perfilDoUsuario().perfil == 'gestor'; }
+    function daUbs(ubsId) { return ativo() && perfilDoUsuario().perfil == 'profissional' && perfilDoUsuario().ubsId == ubsId; }
+
+    match /users/{uid} {
+      allow read: if logado() && (request.auth.uid == uid || ehAdmin() || ehGestor());
+      allow write: if ehAdmin();
+    }
+    match /ubs/{id}      { allow read: if ativo(); allow write: if ehAdmin(); }
+    match /vacinas/{id}  { allow read: if ativo(); allow write: if ehAdmin() || ehGestor(); }
+
+    match /lotes/{id} {
+      // get: permite ler um lote que ainda não existe (necessário na transação de entrada)
+      allow get: if ativo() && (resource == null || ehAdmin() || ehGestor() || daUbs(resource.data.ubsId));
+      allow list: if ehAdmin() || ehGestor() || daUbs(resource.data.ubsId);
+      allow create: if daUbs(request.resource.data.ubsId) && request.resource.data.quantidadeAtual > 0;
+      allow update: if (daUbs(resource.data.ubsId) || ehGestor())
+                    && request.resource.data.ubsId == resource.data.ubsId
+                    && request.resource.data.quantidadeAtual >= 0;   // RN003
+      allow delete: if false;
+    }
+    match /movimentacoes/{id} {   // imutáveis (RN009)
+      allow read: if ehAdmin() || ehGestor() || daUbs(resource.data.ubsId);
+      allow create: if (daUbs(request.resource.data.ubsId) || ehGestor())
+                    && request.resource.data.usuarioId == request.auth.uid;
+      allow update, delete: if false;
+    }
+    match /transferencias/{id} {
+      allow read: if ehAdmin() || ehGestor() || daUbs(resource.data.origemUbsId) || daUbs(resource.data.destinoUbsId);
+      allow create: if daUbs(request.resource.data.destinoUbsId) || daUbs(request.resource.data.origemUbsId);
+      allow update: if ehGestor() || daUbs(resource.data.origemUbsId) || daUbs(resource.data.destinoUbsId);
+      allow delete: if false;
+    }
+    match /config/{id} { allow read: if ativo(); allow write: if ehAdmin() || ehGestor(); }
+  }
+}

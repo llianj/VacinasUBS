@@ -1,0 +1,30 @@
+.page-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.actions.end { justify-content: flex-end; margin-top: 16px; }
+.btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; }
+.btn.secondary { background: var(--air-lemon); color: var(--espresso); }
+.toolbar { display: flex; align-items: center; gap: 16px; margin: 16px 0; flex-wrap: wrap; }
+.search.light { background: var(--ivory); }
+.check { display: flex; align-items: center; gap: 8px; font-size: .88rem; }
+.check input { width: auto; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+th { text-align: left; font-size: .75rem; text-transform: uppercase; letter-spacing: .04em; color: var(--chestnut); opacity: .7; padding: 8px 10px; }
+td { padding: 12px 10px; border-top: 1px solid var(--almond); vertical-align: top; }
+.inativa-row { opacity: .55; }
+.pill.inativa { background: var(--air-raspberry); }
+.coord { display: inline-flex; align-items: center; gap: 5px; font-size: .8rem; font-weight: 600; }
+.coord.ok { color: var(--pistachio); }
+.coord.warn { color: var(--tangerine); }
+.row-actions { white-space: nowrap; text-align: right; }
+.icon-btn { background: var(--ivory); border: 0; border-radius: 10px; padding: 8px; cursor: pointer; color: var(--espresso); margin-left: 6px; }
+.icon-btn:hover { background: var(--air-lemon); }
+.modal-bg { position: fixed; inset: 0; background: rgba(49,44,44,.55); display: grid; place-items: center; padding: 16px; z-index: 50; }
+.modal { background: #fff; border-radius: var(--radius); padding: 24px; width: 100%; max-width: 560px; max-height: 92vh; overflow-y: auto; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+.form-grid label { display: flex; flex-direction: column; gap: 6px; font-size: .82rem; font-weight: 600; min-width: 0; }
+.form-grid .full { grid-column: 1 / -1; }
+.form-grid .check { flex-direction: row; font-weight: 500; }
+.form-grid input:not([type='checkbox']) { width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--air-pistachio); font-family: inherit; font-size: .95rem; }
+.form-grid input:focus { outline: 2px solid var(--pistachio); }
+@media (max-width: 560px) { .form-grid { grid-template-columns: 1fr; } }
