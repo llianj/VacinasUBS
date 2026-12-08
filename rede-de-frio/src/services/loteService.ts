@@ -91,3 +91,41 @@ export async function registrarBaixa(b: NovaBaixa): Promise<{ vacinaId: string; 
     return { vacinaId: lote.vacinaId, numeroLote: lote.numeroLote };
   });
 }
+
+export interface NovoAjuste {
+  loteId: string;
+  ubsId: string;
+  quantidadeEsperada: number; // o que a tela mostrava; detecta mudança simultânea
+  quantidadeNova: number;     // contagem real
+  justificativa: string;
+  usuarioId: string;
+}
+
+/**
+ * RF009/RN009: corrige a quantidade de um lote por meio de um novo registro de ajuste,
+ * sem alterar movimentações anteriores. Justificativa obrigatória.
+ * Erros: LOTE_NAO_ENCONTRADO, ESTOQUE_MUDOU:<atual>, SEM_DIFERENCA, QUANTIDADE_INVALIDA.
+ */
+export async function registrarAjuste(a: NovoAjuste): Promise<void> {
+  if (!Number.isInteger(a.quantidadeNova) || a.quantidadeNova < 0) throw new Error('QUANTIDADE_INVALIDA');
+  const loteRef = doc(db, 'lotes', a.loteId);
+  const movRef = doc(collection(db, 'movimentacoes'));
+
+  await runTransaction(db, async (tx) => {
+    const snap = await tx.get(loteRef);
+    if (!snap.exists()) throw new Error('LOTE_NAO_ENCONTRADO');
+    const lote = snap.data() as Omit<Lote, 'id'>;
+    if (lote.ubsId !== a.ubsId) throw new Error('LOTE_NAO_ENCONTRADO');
+    if (lote.quantidadeAtual !== a.quantidadeEsperada) throw new Error(`ESTOQUE_MUDOU:${lote.quantidadeAtual}`);
+    const delta = a.quantidadeNova - lote.quantidadeAtual;
+    if (delta === 0) throw new Error('SEM_DIFERENCA');
+
+    tx.update(loteRef, { quantidadeAtual: a.quantidadeNova });
+    tx.set(movRef, {
+      tipo: 'ajuste', sentido: delta > 0 ? 'entrada' : 'saida', loteId: a.loteId, ubsId: a.ubsId,
+      vacinaId: lote.vacinaId, numeroLote: lote.numeroLote, quantidade: Math.abs(delta),
+      quantidadeAnterior: lote.quantidadeAtual, quantidadeNova: a.quantidadeNova,
+      observacao: a.justificativa, usuarioId: a.usuarioId, data: new Date().toISOString(),
+    });
+  });
+}

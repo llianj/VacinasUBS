@@ -13,6 +13,7 @@ import BaixaPage from './pages/BaixaPage';
 import HistoricoPage from './pages/HistoricoPage';
 import TransferenciasPage from './pages/TransferenciasPage';
 import UsuariosPage from './pages/UsuariosPage';
+import AjustePage from './pages/AjustePage';
 
 const rotas = [
   ['alertas', 'Alertas'],
@@ -35,6 +36,9 @@ export default function App() {
               <Route element={<ProtectedRoute perfis={['profissional']} />}>
                 <Route path="entrada" element={<EntradaPage />} />
                 <Route path="baixa" element={<BaixaPage />} />
+              </Route>
+              <Route element={<ProtectedRoute perfis={['profissional', 'gestor']} />}>
+                <Route path="ajuste" element={<AjustePage />} />
               </Route>
               <Route element={<ProtectedRoute perfis={['admin']} />}>
                 <Route path="usuarios" element={<UsuariosPage />} />

@@ -53,7 +53,9 @@ export interface Movimentacao {
   vacinaId: string;
   quantidade: number;
   numeroLote?: string; // denormalizado para exibir no histórico
-  sentido?: 'saida' | 'entrada'; // só para transferências
+  sentido?: 'saida' | 'entrada'; // transferências e ajustes
+  quantidadeAnterior?: number; // só para ajustes
+  quantidadeNova?: number;
   transferenciaId?: string;
   motivo?: MotivoBaixa;
   observacao?: string;

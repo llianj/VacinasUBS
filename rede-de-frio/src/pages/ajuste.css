@@ -1,0 +1,6 @@
+.entrada textarea { padding: 11px 13px; border-radius: 12px; border: 1px solid var(--air-pistachio); background: #fff; font-family: inherit; font-size: 1rem; width: 100%; min-height: 84px; resize: vertical; }
+.entrada textarea:focus { outline: 2px solid var(--pistachio); }
+.resumo { display: flex; justify-content: space-between; align-items: center; gap: 12px; background: var(--ivory); border-radius: 14px; padding: 12px 14px; font-size: .9rem; flex-wrap: wrap; }
+.resumo strong { font-size: 1.1rem; }
+.diff.mais { color: var(--pistachio); font-weight: 700; }
+.diff.menos { color: var(--raspberry); font-weight: 700; }

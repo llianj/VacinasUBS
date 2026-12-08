@@ -100,7 +100,7 @@ export default function HistoricoPage() {
                   <td>{m.numeroLote ?? numLote.get(m.loteId) ?? '—'}</td>
                   {!ehProfissional && <td>{nomeUbs.get(m.ubsId) ?? '—'}</td>}
                   <td>{ehSaida(m) ? '− ' : '+ '}{m.quantidade}</td>
-                  <td>{m.tipo === 'baixa' ? rotuloMotivo(m.motivo) : m.tipo === 'transferencia' ? (m.sentido === 'saida' ? 'Enviada a outra UBS' : 'Recebida de outra UBS') : '—'}{m.observacao && <div className="muted">{m.observacao}</div>}</td>
+                  <td>{m.tipo === 'baixa' ? rotuloMotivo(m.motivo) : m.tipo === 'transferencia' ? (m.sentido === 'saida' ? 'Enviada a outra UBS' : 'Recebida de outra UBS') : m.tipo === 'ajuste' ? `Ajuste: ${m.quantidadeAnterior} → ${m.quantidadeNova}` : '—'}{m.observacao && <div className="muted">{m.observacao}</div>}</td>
                   <td>{quem(m.usuarioId)}</td>
                 </tr>
               ))}
