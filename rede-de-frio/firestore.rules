@@ -32,9 +32,23 @@ service cloud.firestore {
       allow update, delete: if false;
     }
     match /transferencias/{id} {
+      // Fluxo direto entre UBSs (sem autorização do gestor): solicitada -> enviada -> recebida.
+      function mesmosDados() {
+        return request.resource.data.origemUbsId == resource.data.origemUbsId
+            && request.resource.data.destinoUbsId == resource.data.destinoUbsId
+            && request.resource.data.vacinaId == resource.data.vacinaId
+            && request.resource.data.quantidade == resource.data.quantidade;
+      }
       allow read: if ehAdmin() || ehGestor() || daUbs(resource.data.origemUbsId) || daUbs(resource.data.destinoUbsId);
-      allow create: if daUbs(request.resource.data.destinoUbsId) || daUbs(request.resource.data.origemUbsId);
-      allow update: if ehGestor() || daUbs(resource.data.origemUbsId) || daUbs(resource.data.destinoUbsId);
+      allow create: if request.resource.data.solicitadoPor == request.auth.uid
+                    && request.resource.data.origemUbsId != request.resource.data.destinoUbsId
+                    && request.resource.data.quantidade > 0
+                    && ((daUbs(request.resource.data.destinoUbsId) && request.resource.data.status == 'solicitada')
+                     || (daUbs(request.resource.data.origemUbsId) && request.resource.data.status == 'enviada'));
+      allow update: if mesmosDados() && (
+            (daUbs(resource.data.origemUbsId) && resource.data.status == 'solicitada' && request.resource.data.status in ['enviada', 'recusada'])
+         || (daUbs(resource.data.destinoUbsId) && resource.data.status == 'enviada' && request.resource.data.status == 'recebida')
+         || (daUbs(resource.data.destinoUbsId) && resource.data.status == 'solicitada' && request.resource.data.status == 'cancelada'));
       allow delete: if false;
     }
     match /config/{id} { allow read: if ativo(); allow write: if ehAdmin() || ehGestor(); }

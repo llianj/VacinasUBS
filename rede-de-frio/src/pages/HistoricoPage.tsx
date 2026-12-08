@@ -5,7 +5,7 @@ import { listarVacinas } from '../services/vacinaService';
 import { listarUbs } from '../services/ubsService';
 import { listarLotes } from '../services/loteService';
 import { listarUsuarios } from '../services/usuarioService';
-import { ROTULO_TIPO, formatarDataHora, rotuloMotivo } from '../utils/movimentacao';
+import { ROTULO_TIPO, ehSaida, formatarDataHora, rotuloMotivo } from '../utils/movimentacao';
 import type { Lote, Movimentacao, TipoMovimentacao, Ubs, Usuario, Vacina } from '../types';
 import './ubs.css';
 import './estoque.css';
@@ -99,8 +99,8 @@ export default function HistoricoPage() {
                   <td><strong>{nomeVac.get(m.vacinaId) ?? '—'}</strong></td>
                   <td>{m.numeroLote ?? numLote.get(m.loteId) ?? '—'}</td>
                   {!ehProfissional && <td>{nomeUbs.get(m.ubsId) ?? '—'}</td>}
-                  <td>{m.tipo === 'baixa' ? `− ${m.quantidade}` : `+ ${m.quantidade}`}</td>
-                  <td>{m.tipo === 'baixa' ? rotuloMotivo(m.motivo) : '—'}{m.observacao && <div className="muted">{m.observacao}</div>}</td>
+                  <td>{ehSaida(m) ? '− ' : '+ '}{m.quantidade}</td>
+                  <td>{m.tipo === 'baixa' ? rotuloMotivo(m.motivo) : m.tipo === 'transferencia' ? (m.sentido === 'saida' ? 'Enviada a outra UBS' : 'Recebida de outra UBS') : '—'}{m.observacao && <div className="muted">{m.observacao}</div>}</td>
                   <td>{quem(m.usuarioId)}</td>
                 </tr>
               ))}

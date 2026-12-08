@@ -1,4 +1,4 @@
-import type { MotivoBaixa, TipoMovimentacao } from '../types';
+import type { MotivoBaixa, Movimentacao, TipoMovimentacao } from '../types';
 
 export const MOTIVOS_BAIXA: [MotivoBaixa, string][] = [
   ['aplicacao', 'Aplicação'],
@@ -16,3 +16,6 @@ export const ROTULO_TIPO: Record<TipoMovimentacao, string> = {
 
 export const formatarDataHora = (iso: string) =>
   new Date(iso).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+
+/** Baixa e envio de transferência reduzem o estoque da UBS. */
+export const ehSaida = (m: Movimentacao) => m.tipo === 'baixa' || (m.tipo === 'transferencia' && m.sentido === 'saida');

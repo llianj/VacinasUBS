@@ -11,9 +11,10 @@ import EstoquePage from './pages/EstoquePage';
 import EntradaPage from './pages/EntradaPage';
 import BaixaPage from './pages/BaixaPage';
 import HistoricoPage from './pages/HistoricoPage';
+import TransferenciasPage from './pages/TransferenciasPage';
 
 const rotas = [
-  ['transferencias', 'Transferências'], ['alertas', 'Alertas'],
+  ['alertas', 'Alertas'],
   ['usuarios', 'Usuários'],
 ];
 
@@ -30,6 +31,7 @@ export default function App() {
               <Route path="vacinas" element={<VacinasPage />} />
               <Route path="estoque" element={<EstoquePage />} />
               <Route path="historico" element={<HistoricoPage />} />
+              <Route path="transferencias" element={<TransferenciasPage />} />
               <Route element={<ProtectedRoute perfis={['profissional']} />}>
                 <Route path="entrada" element={<EntradaPage />} />
                 <Route path="baixa" element={<BaixaPage />} />

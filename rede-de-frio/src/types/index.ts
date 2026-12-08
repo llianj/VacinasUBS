@@ -53,6 +53,8 @@ export interface Movimentacao {
   vacinaId: string;
   quantidade: number;
   numeroLote?: string; // denormalizado para exibir no histórico
+  sentido?: 'saida' | 'entrada'; // só para transferências
+  transferenciaId?: string;
   motivo?: MotivoBaixa;
   observacao?: string;
   usuarioId: string;
@@ -62,6 +64,14 @@ export interface Movimentacao {
 export type StatusTransferencia =
   | 'solicitada' | 'autorizada' | 'enviada' | 'recebida' | 'recusada' | 'cancelada';
 
+export interface ItemTransferencia {
+  loteId: string; // lote na UBS de origem
+  numeroLote: string;
+  fabricante: string;
+  validade: string;
+  quantidade: number;
+}
+
 export interface Transferencia {
   id: string;
   origemUbsId: string;
@@ -69,5 +79,11 @@ export interface Transferencia {
   vacinaId: string;
   quantidade: number;
   status: StatusTransferencia;
+  solicitadoPor: string;
+  observacao?: string;
+  itens?: ItemTransferencia[]; // definidos no envio (FEFO); doses "em trânsito" até o recebimento
   criadaEm: string;
+  enviadaEm?: string;
+  recebidaEm?: string;
+  atualizadoEm: string;
 }

@@ -3,6 +3,11 @@ import { db } from './firebase';
 import { situacaoLote } from '../utils/estoque';
 import type { Lote, MotivoBaixa } from '../types';
 
+/** Mesmo lote (número) da mesma vacina na mesma UBS = mesmo documento. */
+export function idDoLote(ubsId: string, vacinaId: string, numeroLote: string): string {
+  return `${ubsId}_${vacinaId}_${numeroLote.replace(/[^A-Za-z0-9_-]/g, '-')}`;
+}
+
 /** Sem ubsId = todas as UBSs (somente gestor/admin têm permissão). */
 export async function listarLotes(ubsId?: string): Promise<Lote[]> {
   const col = collection(db, 'lotes');
@@ -25,7 +30,7 @@ export interface NovaEntrada {
  * Lote e movimentação são gravados na mesma transação (RNF007).
  */
 export async function registrarEntrada(e: NovaEntrada): Promise<void> {
-  const id = `${e.ubsId}_${e.vacinaId}_${e.numeroLote.replace(/[^A-Za-z0-9_-]/g, '-')}`;
+  const id = idDoLote(e.ubsId, e.vacinaId, e.numeroLote);
   const loteRef = doc(db, 'lotes', id);
   const movRef = doc(collection(db, 'movimentacoes'));
 
