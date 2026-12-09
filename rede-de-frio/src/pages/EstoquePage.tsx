@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Search } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
+import { useConfigAlertas } from '../hooks/useConfigAlertas';
 import { listarVacinas } from '../services/vacinaService';
 import { listarUbs } from '../services/ubsService';
 import { listarLotes } from '../services/loteService';
-import { diasParaVencer, dosesValidas, formatarData, situacaoLote, textoPrazo } from '../utils/estoque';
+import { diasParaVencer, dosesValidas, formatarData, minimoEfetivo, situacaoLote, textoPrazo } from '../utils/estoque';
 import type { Lote, Ubs, Vacina } from '../types';
 import './ubs.css';
 import './estoque.css';
@@ -14,6 +15,7 @@ const rotulo = { vencido: 'Vencido', vencendo: 'A vencer', ok: 'Válido' } as co
 
 export default function EstoquePage() {
   const { usuario } = useAuth();
+  const { config } = useConfigAlertas();
   const ehProfissional = usuario?.perfil === 'profissional';
   const [vacinas, setVacinas] = useState<Vacina[]>([]);
   const [ubs, setUbs] = useState<Ubs[]>([]);
@@ -60,10 +62,11 @@ export default function EstoquePage() {
           .sort((a, b) => a.validade.localeCompare(b.validade)); // FEFO (RN006)
         const total = dosesValidas(doVac);
         // O mínimo é por UBS; no consolidado não faz sentido compará-lo ao total da rede.
-        const baixo = !consolidado && v.estoqueMinimo > 0 && total <= v.estoqueMinimo;
-        return { v, lotes: doVac, total, baixo };
+        const minimo = ubsId ? minimoEfetivo(config, ubsId, v) : 0;
+        const baixo = !consolidado && minimo > 0 && total <= minimo;
+        return { v, lotes: doVac, total, baixo, minimo };
       });
-  }, [vacinas, lotes, busca, consolidado]);
+  }, [vacinas, lotes, busca, consolidado, config, ubsId]);
 
   if (semUbs) return <div className="card"><h2>Estoque</h2><div className="erro">Seu usuário não está vinculado a uma UBS. Peça ao administrador.</div></div>;
 
@@ -91,12 +94,12 @@ export default function EstoquePage() {
       {erro && <div className="erro">{erro}</div>}
       {carregando ? <p className="muted">Carregando…</p> : grupos.length === 0 ? (
         <p className="muted">Nenhuma vacina encontrada.</p>
-      ) : grupos.map(({ v, lotes: ls, total, baixo }) => (
+      ) : grupos.map(({ v, lotes: ls, total, baixo, minimo }) => (
         <section className="group" key={v.id}>
           <div className="group-head">
             <h3>{v.nome}</h3>
             <div className="actions">
-              {baixo && <span className="pill baixo">Estoque baixo (mín. {v.estoqueMinimo})</span>}
+              {baixo && <span className="pill baixo">Estoque baixo (mín. {minimo})</span>}
               <span className="group-total">{total} doses válidas</span>
             </div>
           </div>
@@ -106,7 +109,7 @@ export default function EstoquePage() {
                 <thead><tr><th>Lote</th><th>Fabricante</th>{consolidado && <th>UBS</th>}<th>Validade</th><th>Quantidade</th><th>Situação</th></tr></thead>
                 <tbody>
                   {ls.map((l) => {
-                    const s = situacaoLote(l.validade);
+                    const s = situacaoLote(l.validade, config.diasVencimento);
                     return (
                       <tr key={l.id}>
                         <td><strong>{l.numeroLote}</strong></td>

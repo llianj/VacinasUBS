@@ -136,7 +136,7 @@ export default function VacinasPage() {
                 <input list="apresentacoes" placeholder="Dose, frasco multidose…" value={form.apresentacao} onChange={(e) => set('apresentacao', e.target.value)} />
                 <datalist id="apresentacoes"><option value="Dose" /><option value="Frasco multidose" /></datalist>
               </label>
-              <label>Estoque mínimo (doses)
+              <label>Estoque mínimo padrão (doses)
                 <input type="number" min={0} step={1} value={form.estoqueMinimo} onChange={(e) => set('estoqueMinimo', e.target.value)} required />
               </label>
             </div>

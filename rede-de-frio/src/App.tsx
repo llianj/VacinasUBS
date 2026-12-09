@@ -4,7 +4,8 @@ import ProtectedRoute from './routes/ProtectedRoute';
 import Layout from './components/Layout';
 import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
-import Placeholder from './pages/Placeholder';
+import AlertasPage from './pages/AlertasPage';
+import RelatoriosPage from './pages/RelatoriosPage';
 import UbsPage from './pages/UbsPage';
 import VacinasPage from './pages/VacinasPage';
 import EstoquePage from './pages/EstoquePage';
@@ -14,10 +15,6 @@ import HistoricoPage from './pages/HistoricoPage';
 import TransferenciasPage from './pages/TransferenciasPage';
 import UsuariosPage from './pages/UsuariosPage';
 import AjustePage from './pages/AjustePage';
-
-const rotas = [
-  ['alertas', 'Alertas'],
-];
 
 export default function App() {
   return (
@@ -43,7 +40,10 @@ export default function App() {
               <Route element={<ProtectedRoute perfis={['admin']} />}>
                 <Route path="usuarios" element={<UsuariosPage />} />
               </Route>
-              {rotas.map(([p, t]) => <Route key={p} path={p} element={<Placeholder titulo={t} />} />)}
+              <Route path="alertas" element={<AlertasPage />} />
+              <Route element={<ProtectedRoute perfis={['gestor', 'admin']} />}>
+                <Route path="relatorios" element={<RelatoriosPage />} />
+              </Route>
             </Route>
           </Route>
         </Routes>

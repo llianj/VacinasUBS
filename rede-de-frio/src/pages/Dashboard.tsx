@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Syringe, CalendarClock, TriangleAlert, PackageX } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
+import { useConfigAlertas } from '../hooks/useConfigAlertas';
 import { listarVacinas } from '../services/vacinaService';
 import { listarUbs } from '../services/ubsService';
 import { listarLotes } from '../services/loteService';
@@ -13,6 +14,7 @@ import './estoque.css';
 
 export default function Dashboard() {
   const { usuario } = useAuth();
+  const { config } = useConfigAlertas();
   const ehProfissional = usuario?.perfil === 'profissional';
   const semUbs = ehProfissional && !usuario?.ubsId;
 
@@ -43,8 +45,8 @@ export default function Dashboard() {
     [ehProfissional, usuario?.ubsId, ubs],
   );
   const alertas = useMemo(
-    () => calcularAlertas(lotes, vacinas, ubs, ubsIds, !ehProfissional),
-    [lotes, vacinas, ubs, ubsIds, ehProfissional],
+    () => calcularAlertas(lotes, vacinas, ubs, ubsIds, !ehProfissional, config),
+    [lotes, vacinas, ubs, ubsIds, ehProfissional, config],
   );
   const nomeUbs = useMemo(() => new Map(ubs.map((u) => [u.id, u.nome])), [ubs]);
   const nomeVac = useMemo(() => new Map(vacinas.map((v) => [v.id, v.nome])), [vacinas]);
@@ -111,7 +113,7 @@ export default function Dashboard() {
         </div>
 
         <div className="card">
-          <h2>Alertas</h2>
+          <h2>Alertas <Link to="/alertas" className="ver-todos">ver todos</Link></h2>
           {alertas.length === 0 ? <p className="muted">Nenhum alerta no momento.</p> : (
             <ul className="list">
               {alertas.slice(0, 8).map((a) => (

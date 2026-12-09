@@ -1,0 +1,8 @@
+.cfg { margin-top: 16px; }
+.cfg h3 { margin: 0 0 4px; font-size: 1rem; }
+.cfg-linha { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; margin-top: 10px; }
+.cfg-linha label { display: flex; flex-direction: column; gap: 6px; font-size: .82rem; font-weight: 600; }
+.cfg input[type='number'] { padding: 9px 12px; border-radius: 12px; border: 1px solid var(--air-pistachio); font-family: inherit; font-size: .95rem; width: 110px; }
+.cfg input[type='number']:focus { outline: 2px solid var(--pistachio); }
+.alerta-item { display: flex; align-items: center; gap: 10px; padding: 11px 14px; background: var(--ivory); border-radius: 14px; font-size: .9rem; }
+.alerta-item .pill { flex: none; min-width: 96px; text-align: center; }

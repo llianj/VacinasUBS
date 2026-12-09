@@ -1,11 +1,12 @@
 import { NavLink, Outlet } from 'react-router-dom';
 import {
   LayoutDashboard, Boxes, PackagePlus, PackageMinus, ArrowLeftRight,
-  Bell, History, Building2, Syringe, Users, LogOut, Search, Snowflake, SlidersHorizontal,
+  Bell, History, Building2, Syringe, Users, LogOut, Search, Snowflake, SlidersHorizontal, FileSpreadsheet,
   type LucideIcon,
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { logout } from '../services/authService';
+import AvisoOficial from './AvisoOficial';
 import type { Perfil } from '../types';
 
 interface Item { to: string; label: string; icon: LucideIcon; perfis: Perfil[] }
@@ -20,6 +21,7 @@ const itens: Item[] = [
   { to: '/transferencias', label: 'Transferências', icon: ArrowLeftRight, perfis: todos },
   { to: '/alertas', label: 'Alertas', icon: Bell, perfis: todos },
   { to: '/historico', label: 'Histórico', icon: History, perfis: todos },
+  { to: '/relatorios', label: 'Relatórios', icon: FileSpreadsheet, perfis: ['gestor', 'admin'] },
   { to: '/ubs', label: 'UBSs', icon: Building2, perfis: todos },
   { to: '/vacinas', label: 'Vacinas', icon: Syringe, perfis: todos },
   { to: '/usuarios', label: 'Usuários', icon: Users, perfis: ['admin'] },
@@ -55,6 +57,7 @@ export default function Layout() {
           </div>
         </header>
         <Outlet />
+        <AvisoOficial />
       </main>
     </div>
   );

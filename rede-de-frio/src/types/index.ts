@@ -89,3 +89,8 @@ export interface Transferencia {
   recebidaEm?: string;
   atualizadoEm: string;
 }
+
+export interface ConfigAlertas {
+  diasVencimento: number;                 // RN012
+  minimosPorUbs: Record<string, number>;  // chave "ubsId_vacinaId"; sobrepõe o mínimo padrão da vacina (RN011)
+}

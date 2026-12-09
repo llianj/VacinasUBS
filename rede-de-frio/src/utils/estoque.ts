@@ -1,7 +1,16 @@
-import type { Lote, Ubs, Vacina } from '../types';
+import type { ConfigAlertas, Lote, Ubs, Vacina } from '../types';
 
-/** RN012: prazo padrão do alerta de vencimento. [confirmar com a coordenação] */
+/** RN012: prazo padrão do alerta de vencimento (configurável na página Alertas). [confirmar com a coordenação] */
 export const DIAS_ALERTA_VENCIMENTO = 30;
+
+export const CONFIG_PADRAO: ConfigAlertas = { diasVencimento: DIAS_ALERTA_VENCIMENTO, minimosPorUbs: {} };
+
+export const chaveMinimo = (ubsId: string, vacinaId: string) => `${ubsId}_${vacinaId}`;
+
+/** RN011: mínimo específico da UBS, se existir; senão o padrão da vacina. */
+export function minimoEfetivo(cfg: ConfigAlertas, ubsId: string, v: Vacina): number {
+  return cfg.minimosPorUbs[chaveMinimo(ubsId, v.id)] ?? v.estoqueMinimo;
+}
 
 export function hojeISO(): string {
   const d = new Date();
@@ -18,10 +27,10 @@ export function diasParaVencer(validade: string): number {
 
 export type SituacaoLote = 'vencido' | 'vencendo' | 'ok';
 
-export function situacaoLote(validade: string): SituacaoLote {
+export function situacaoLote(validade: string, prazo: number = DIAS_ALERTA_VENCIMENTO): SituacaoLote {
   const dias = diasParaVencer(validade);
   if (dias < 0) return 'vencido';
-  return dias <= DIAS_ALERTA_VENCIMENTO ? 'vencendo' : 'ok';
+  return dias <= prazo ? 'vencendo' : 'ok';
 }
 
 export function formatarData(validade: string): string {
@@ -44,12 +53,12 @@ export function dosesValidas(lotes: Lote[], vacinaId?: string): number {
     .reduce((soma, l) => soma + l.quantidadeAtual, 0);
 }
 
-export interface Alerta { tipo: 'vencido' | 'baixo' | 'vencendo'; texto: string; ordem: number }
+export interface Alerta { tipo: 'vencido' | 'baixo' | 'vencendo'; texto: string; ordem: number; ubsId: string }
 
 const peso = { vencido: 0, baixo: 1, vencendo: 2 } as const;
 
 export function calcularAlertas(
-  lotes: Lote[], vacinas: Vacina[], ubs: Ubs[], ubsIds: string[], mostrarUbs: boolean,
+  lotes: Lote[], vacinas: Vacina[], ubs: Ubs[], ubsIds: string[], mostrarUbs: boolean, cfg: ConfigAlertas = CONFIG_PADRAO,
 ): Alerta[] {
   const nomeUbs = new Map(ubs.map((u) => [u.id, u.nome]));
   const nomeVac = new Map(vacinas.map((v) => [v.id, v.nome]));
@@ -59,11 +68,12 @@ export function calcularAlertas(
   for (const l of lotes) {
     if (l.quantidadeAtual <= 0) continue;
     const dias = diasParaVencer(l.validade);
-    const situacao = situacaoLote(l.validade);
+    const situacao = situacaoLote(l.validade, cfg.diasVencimento);
     if (situacao === 'ok') continue;
     saida.push({
       tipo: situacao,
       ordem: dias,
+      ubsId: l.ubsId,
       texto: `${nomeVac.get(l.vacinaId) ?? 'Vacina'} · lote ${l.numeroLote}: ${textoPrazo(dias)}${onde(l.ubsId)}`,
     });
   }
@@ -72,10 +82,11 @@ export function calcularAlertas(
   for (const ubsId of ubsIds) {
     const daUbs = lotes.filter((l) => l.ubsId === ubsId);
     for (const v of vacinas) {
-      if (!v.ativo || v.estoqueMinimo <= 0) continue;
+      const minimo = minimoEfetivo(cfg, ubsId, v);
+      if (!v.ativo || minimo <= 0) continue;
       const total = dosesValidas(daUbs, v.id);
-      if (total <= v.estoqueMinimo) {
-        saida.push({ tipo: 'baixo', ordem: total, texto: `${v.nome}: ${total} doses (mínimo ${v.estoqueMinimo})${onde(ubsId)}` });
+      if (total <= minimo) {
+        saida.push({ tipo: 'baixo', ordem: total, ubsId, texto: `${v.nome}: ${total} doses (mínimo ${minimo})${onde(ubsId)}` });
       }
     }
   }

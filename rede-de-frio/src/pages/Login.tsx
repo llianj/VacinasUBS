@@ -3,6 +3,7 @@ import { Navigate } from 'react-router-dom';
 import { Snowflake } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { login } from '../services/authService';
+import AvisoOficial from '../components/AvisoOficial';
 
 export default function Login() {
   const { usuario } = useAuth();
@@ -29,6 +30,7 @@ export default function Login() {
         <label>E-mail<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required /></label>
         <label>Senha<input type="password" value={senha} onChange={(e) => setSenha(e.target.value)} required /></label>
         {erro && <div className="erro">{erro}</div>}
+        <AvisoOficial />
         <button className="btn" disabled={enviando}>{enviando ? 'Entrando…' : 'Entrar'}</button>
       </form>
     </div>

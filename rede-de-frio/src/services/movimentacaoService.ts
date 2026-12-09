@@ -14,3 +14,15 @@ export async function listarMovimentacoes(ubsId?: string): Promise<Movimentacao[
     .sort((a, b) => b.data.localeCompare(a.data))
     .slice(0, LIMITE);
 }
+
+export const LIMITE_RELATORIO = 5000;
+
+/** Movimentações entre dois instantes ISO (para relatórios). O filtro de UBS é feito no código. */
+export async function listarMovimentacoesPeriodo(deISO: string, ateISO: string): Promise<Movimentacao[]> {
+  const snap = await getDocs(query(
+    collection(db, 'movimentacoes'),
+    where('data', '>=', deISO), where('data', '<=', ateISO),
+    orderBy('data', 'desc'), limit(LIMITE_RELATORIO),
+  ));
+  return snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<Movimentacao, 'id'>) }));
+}
